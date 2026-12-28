@@ -1,0 +1,217 @@
+{
+ "engine": "strata_draft",
+ "base": "http://127.0.0.1:8095",
+ "date": "2026-12-28 10:14:01",
+ "protocol": "fresh uuid4 nonce перед каждым запросом; 3 коротких (64 ток) + 3 длинных (16 ток)",
+ "warmup": {
+  "wall": 29.81,
+  "prompt_n": 537,
+  "cache_n": 0,
+  "prompt_ms": 27253.2,
+  "prompt_tps": 19.7,
+  "predicted_n": 16,
+  "predicted_ms": 1557.0,
+  "predicted_tps": 11.6,
+  "draft_n": 15,
+  "draft_accepted": 10,
+  "usage": {
+   "prompt_tokens": 537,
+   "completion_tokens": 16
+  },
+  "cached": 0
+ },
+ "short_runs": [
+  {
+   "k": 1,
+   "nonce": "6d5a0f9a",
+   "wall": 10.21,
+   "prompt_n": 538,
+   "cache_n": 0,
+   "prompt_ms": 5001.0,
+   "prompt_tps": 107.6,
+   "predicted_n": 64,
+   "predicted_ms": 4011.3,
+   "predicted_tps": 13.0,
+   "draft_n": 48,
+   "draft_accepted": 37,
+   "usage": {
+    "prompt_tokens": 538,
+    "completion_tokens": 64
+   },
+   "cached": 0
+  },
+  {
+   "k": 2,
+   "nonce": "31dcf2e8",
+   "wall": 4.93,
+   "prompt_n": 535,
+   "cache_n": 0,
+   "prompt_ms": 3332.0,
+   "prompt_tps": 160.6,
+   "predicted_n": 64,
+   "predicted_ms": 685.9,
+   "predicted_tps": 74.4,
+   "draft_n": 45,
+   "draft_accepted": 36,
+   "usage": {
+    "prompt_tokens": 535,
+    "completion_tokens": 64
+   },
+   "cached": 0
+  },
+  {
+   "k": 3,
+   "nonce": "c309bc26",
+   "wall": 4.58,
+   "prompt_n": 533,
+   "cache_n": 0,
+   "prompt_ms": 3102.8,
+   "prompt_tps": 171.8,
+   "predicted_n": 64,
+   "predicted_ms": 1145.4,
+   "predicted_tps": 45.4,
+   "draft_n": 49,
+   "draft_accepted": 37,
+   "usage": {
+    "prompt_tokens": 533,
+    "completion_tokens": 64
+   },
+   "cached": 0
+  },
+  {
+   "k": 4,
+   "nonce": "b3f609ae",
+   "wall": 2.33,
+   "prompt_n": 534,
+   "cache_n": 0,
+   "prompt_ms": 1285.0,
+   "prompt_tps": 415.6,
+   "predicted_n": 64,
+   "predicted_ms": 711.3,
+   "predicted_tps": 73.1,
+   "draft_n": 48,
+   "draft_accepted": 37,
+   "usage": {
+    "prompt_tokens": 534,
+    "completion_tokens": 64
+   },
+   "cached": 0
+  },
+  {
+   "k": 5,
+   "nonce": "9277927a",
+   "wall": 2.15,
+   "prompt_n": 534,
+   "cache_n": 0,
+   "prompt_ms": 1075.7,
+   "prompt_tps": 496.4,
+   "predicted_n": 64,
+   "predicted_ms": 739.5,
+   "predicted_tps": 70.3,
+   "draft_n": 47,
+   "draft_accepted": 36,
+   "usage": {
+    "prompt_tokens": 534,
+    "completion_tokens": 64
+   },
+   "cached": 0
+  }
+ ],
+ "long16k": [
+  {
+   "k": 1,
+   "nonce": "192aad07",
+   "wall": 30.28,
+   "prompt_n": 16024,
+   "cache_n": 0,
+   "prompt_ms": 28282.6,
+   "prompt_tps": 566.6,
+   "predicted_n": 16,
+   "predicted_ms": 1463.9,
+   "predicted_tps": 11.6,
+   "draft_n": 7,
+   "draft_accepted": 7,
+   "usage": {
+    "prompt_tokens": 16024,
+    "completion_tokens": 16
+   },
+   "cached": 0
+  },
+  {
+   "k": 2,
+   "nonce": "c3b4177a",
+   "wall": 34.1,
+   "prompt_n": 16026,
+   "cache_n": 0,
+   "prompt_ms": 31438.8,
+   "prompt_tps": 509.8,
+   "predicted_n": 16,
+   "predicted_ms": 1512.3,
+   "predicted_tps": 11.2,
+   "draft_n": 7,
+   "draft_accepted": 7,
+   "usage": {
+    "prompt_tokens": 16026,
+    "completion_tokens": 16
+   },
+   "cached": 0
+  },
+  {
+   "k": 3,
+   "nonce": "2ab3f27b",
+   "wall": 35.41,
+   "prompt_n": 16027,
+   "cache_n": 0,
+   "prompt_ms": 33084.5,
+   "prompt_tps": 484.4,
+   "predicted_n": 16,
+   "predicted_ms": 1110.0,
+   "predicted_tps": 15.3,
+   "draft_n": 7,
+   "draft_accepted": 7,
+   "usage": {
+    "prompt_tokens": 16027,
+    "completion_tokens": 16
+   },
+   "cached": 0
+  },
+  {
+   "k": 4,
+   "nonce": "45bb49b2",
+   "wall": 37.55,
+   "prompt_n": 16026,
+   "cache_n": 0,
+   "prompt_ms": 34254.9,
+   "prompt_tps": 467.8,
+   "predicted_n": 16,
+   "predicted_ms": 1508.4,
+   "predicted_tps": 11.3,
+   "draft_n": 7,
+   "draft_accepted": 7,
+   "usage": {
+    "prompt_tokens": 16026,
+    "completion_tokens": 16
+   },
+   "cached": 0
+  },
+  {
+   "k": 5,
+   "nonce": "edfae8a3",
+   "wall": 36.88,
+   "prompt_n": 16025,
+   "cache_n": 0,
+   "prompt_ms": 34820.2,
+   "prompt_tps": 460.2,
+   "predicted_n": 16,
+   "predicted_ms": 969.1,
+   "predicted_tps": 17.5,
+   "draft_n": 7,
+   "draft_accepted": 7,
+   "usage": {
+    "prompt_tokens": 16025,
+    "completion_tokens": 16
+   },
+   "cached": 0
+  }
+ ]
+}
