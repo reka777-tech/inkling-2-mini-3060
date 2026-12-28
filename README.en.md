@@ -20,10 +20,10 @@ and the share of parameters an adapter touched (on a 0.6B — 1.67%).
 | # | Subgoal | Question | Short answer | Section |
 |---|---|---|---|---|
 | 1 | **Carrier** | Which top-class model actually runs on 12 GB, and at what speed? | Inkling 2 Mini (26.7B looped MoE) fits; 33 tok/s; 16k prompt — 31.7 s | §2 |
-| 2 | **Architecture** | What does the loop buy, and what do we pay in memory for it? | Cost is linear in visits; 2 passes are enough; the loop does not switch experts; refusals live in the weights, not in the loop; the loop = memory economy, not compute | §3 |
+| 2 | **Architecture** | What does the loop buy, and what do we pay in memory for it? | Cost is almost linear in visits (in this comparison); on short tasks 2 passes are enough; in 8 prompts the loop does not switch experts; in 6 probes the pass count does not change the refusal pattern; on our 86M task the loop = memory economy | §3 |
 | 3 | **Engine and context** | With which engine and which context should this be served? | llama.cpp b13548 + MoE-cache (×4.1 / ×1.5); Strata does not win at 16k; context in RAM is length at the price of speed | §4 |
 | 4 | **Behaviour by training** | Can an adapter of about 1% of parameters instil behaviour without touching the base? | Yes for behaviour ("rely on the text", "refuse"); no for knowledge; it fails the tested transfer sets; r64/per-pass degrade (bases 0.6B–1.4B) | §5 |
-| 5 | **Behaviour by weight editing** | Can a refusal be removed by editing the weights, and what does it cost? | Yes: 8/8 probes vs 2/2 for the base; the price — no vision, `thinking` cannot be disabled | §6 |
+| 5 | **Behaviour by weight editing** | Can a refusal be removed by editing the weights, and what does it cost? | In the ready OBLITERATED build 0/8 refusals (the base — 2/2 on two tested); the price — no vision, `thinking` cannot be disabled; speed not measured | §6 |
 | 6 | **Product check** (applied case) | What follows for the "letter → JSON" task? | The 9B pipeline passes the functional metrics (latency 5 s — not); the adapters (1.4B) pass acceptance but fail the tested transfer; 9B stays in the loop | §7 |
 
 **Why this order.** The model gives raw capability (1); its architecture explains what we pay
