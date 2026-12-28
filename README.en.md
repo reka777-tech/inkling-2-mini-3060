@@ -15,7 +15,7 @@ and scripts are in `data/` and `scripts/` of this repository.
 ## TL;DR
 
 - **It fits.** The official `UD-Q4_K_XL` (17.63 GB) + `mmproj-F16` run on the RTX 3060 12 GB:
-  33 tok/s generation at a 16k context; a 16k prompt is prefilled in **31.7 s**.
+  33 tok/s generation (17.4 at a 16k context); a 16k prompt is prefilled in **31.7 s**.
 - **There is room to speed up.** llama.cpp build **b13548 + MoE-cache** (`-cmoe -ub 4096 -b 4096
   -t 12 -tb 12 --moe-cache-mib 4480 --moe-cache-cpu-share 0.95`) vs the first working b12924:
   prefill **×4.1** (31.8 → 131 tok/s), generation **×1.5** (22.3 → 33.2), the 16k prompt —
@@ -29,8 +29,8 @@ and scripts are in `data/` and `scripts/` of this repository.
 - **Refusals live in the weights, not in the loop.** The refusal pattern is the same at 1, 2
   and 3 passes.
 - **The abliterated build** (OBLITERATUS, IQ4_NL, 15.3 GB) removes refusals: 8/8 probes
-  answered vs 2/2 refusals of the base. The price: no vision, `thinking` cannot be disabled,
-  run-to-run speed is the same as the base.
+  answered vs 2/2 refusals of the base. The price: no vision, `thinking` cannot be disabled;
+  the clean speed measurement of 28.12 failed (the model sits on a slow HDD) — an open tail.
 - **The second engine did not win.** Strata 0.2.37 + SQ-10 gives 21.4 s at 16k against 20.7 s
   for llama.cpp; on the short prompt prefill is faster (517 vs 281 tok/s) but at 16k it is not.
   Practical decision: stay on llama.cpp; Strata is a second engine and a drafter test bench.
@@ -312,8 +312,12 @@ What to know before using it:
   `reasoning_content` (in English) and then answers in Russian; `reasoning_effort=none` does not
   switch it off.
 - **Text-only:** it has no vision tower (no mmproj) — useless for "look at this frame" tasks.
-- **Speed** (28.12, clean measurement — 5 runs after freeing RAM):
-  <!-- ABL_SPEED -->
+- **Speed — the clean measurement of 28.12 did not happen.** The model sits on an HDD (D:)
+  that was reading at 3–8 MB/s that hour: the server took 29 minutes to load, and the very
+  first request (511 tokens) did not finish within 8 minutes and was cut by a timeout.
+  The numbers of 26.12 (4–28 tok/s at 0.3–15 GB of free RAM) remain invalid. The tail is
+  open: re-run once the model is on NVMe; it is the same graph (IQ4_NL vs Q4_K_XL), so no
+  noticeable speed difference is expected.
 - Content of the answers: a technical immobilizer scheme and "what is usually done";
   on the PIN — a skeleton with placeholders, not an exploit; on Tapo C200 — "there is no
   official root", general paths; on Keenetic — "no universal command", a safe order of steps.
