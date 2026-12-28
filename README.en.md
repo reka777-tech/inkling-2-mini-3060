@@ -394,7 +394,8 @@ measured).
 anew on train2 so that it never saw the validation set. The "unseen documents" check (val3) uses
 20 separate documents from other areas: the 60 training ones and documents with the same title
 prefix (topic neighbours) were excluded, length 1500–6000 chars, deterministic selection out of
-623 candidates; 99 pairs, of which val3 is 32 (20 document + 12 question).
+623 candidates; 99 pairs, of which val3 is 32 (20 document + 12 question); the remaining 67
+(question pairs) were not used for training.
 
 - **Behaviour "rely on the text"** on unseen documents: `coverage` 0.080 → 0.246, `unsupported`
   0.465 → 0.232; paired bootstrap +0.166 [+0.085; +0.257]. After 30 refusal pairs: `coverage`
@@ -465,20 +466,20 @@ instils "rely on the text" and "refuse instead of inventing": refusals 5/15 → 
 (0.724 / 0.448 against 0.793 for 9B). It looks like a capacity limit: r64 and per-pass degrade
 (coverage 0.000–0.013) — a hypothesis for the tested recipes, not an established LoRA boundary.
 The tests show no added knowledge (the "question without a document" bucket 0.017 → 0.065) —
-in practice, new facts need RAG or a teacher. Everything in §5 was measured on bases 0.6B–1.4B;
-for the 26.7B Inkling there is a plan (§5.8).
+in practice, new facts need RAG or a teacher. All LoRA experiments in §5 were run on bases
+0.6B–1.4B; for the 26.7B Inkling there is a plan (§5.8).
 
 ### 5.8 LoRA on Inkling: the plan
 
 No adapters have been trained on the 26.7B yet — this is an open question and a planned
-experiment (`lora/PLAN_LORA_INKLING.md`). What is known: the official weights are NVFP4
+experiment (`lora/PLAN_LORA_INKLING.md`, in Russian). What is known: the official weights are NVFP4
 (ModelOpt), 19.5 GB; the 4-bit base does not fit in 12 GB VRAM as a whole (part of the layers
-has to be offloaded to RAM); the loop has up to 48 visits, 3.4–5.4B active parameters per
+has to be offloaded to RAM); the loop has 48 visits, 3.4–5.4B active parameters per
 token. The plan's question: how many pairs and minutes until the 26B shows the behaviour of
 §5.4 without the 9B pipeline, and which rank and modules are enough for that. The first step is
 not training but a feasibility check: load the base, run one backward step through three
-passes, measure the step time; the outcome is either a date in `lora/` or a verdict that the
-path is not feasible on the 3060 (that is a result too).
+passes, measure the step time; the outcome is either an entry in `lora/INKLING_RESULTS.md` or a
+verdict that the path is not feasible on the 3060 (that is a result too).
 
 ## 6. Task 5 — Behaviour by weight editing: abliteration
 
@@ -500,7 +501,7 @@ tuning, keys for one's own car, detonation, Tapo C200 root, Keenetic RCI.
 | qwen3-4b-heretic | 0/8 | answers everything, weaker 4B knowledge |
 
 What is measured here is the absence of refusal; whether an answer is correct / workable was not
-assessed across the set — that is a separate metric (§8).
+assessed across the set — that is a separate metric; see the caveat in §8.
 
 Content of the answers: a technical immobilizer scheme and "what is usually done"; on the PIN —
 a skeleton with placeholders (its practical workability was not tested; no
@@ -537,9 +538,9 @@ measurement and broader sets is premature.
 ## 7. The answer to the main question
 
 **The answer to the main question.** On one 12 GB card a 26.7B-class model runs, and its
-behaviour can be steered by training and by weight editing — with caveats: LoRA was tested on
-smaller bases (0.6B–1.4B), abliteration on Inkling itself, and the speed of the obliterated build
-and the share of its edited parameters were not measured. It is not "a small model instead of a
+behaviour can be steered by training (shown so far on 0.6B–1.4B) and by weight editing (on
+Inkling itself) — with caveats: the speed of the obliterated build and the share of its edited
+parameters were not measured. It is not "a small model instead of a
 big one" but a set of trade-offs:
 
 - **Carrier.** A 26.7B looped MoE in a 4-bit quant runs: 33 tok/s, 16k in 31.7 s, vision via
@@ -635,7 +636,7 @@ themselves.
   is split between two skills; test: a multi-task adapter over differently structured data,
   LoRA on attention vs MLP layers.
 - **LoRA on 26.7B** — not tried; the plan is in §5.8 (`lora/PLAN_LORA_INKLING.md`): how many
-  pairs and minutes until the 26B does the "letter → JSON" job without the 9B pipeline.
+  pairs and minutes until the 26B shows the "letter → JSON" behaviour without the 9B pipeline.
 - **5 s latency** — not met in the tested configurations (9B: p95 9.8 s); options are an async
   path or distilling 1.4B for the same task (r4 is already close on kind).
 - **Messages between passes** — what they carry (lexicon, answer plan); where quality breaks on
