@@ -251,6 +251,15 @@ Same 511-token prompt, `n_predict 64`, `temperature 0`:
 generation at 16k — 17.4 tok/s. Cache 4480 MiB ≈ optimum (6016 is worse), share 0.95 vs 0 gives
 +8% generation; the config needs ≥2 free logical CPUs.
 
+**Why 130–131 here and 280.9 in §4.2.** The conditions differ. In this table the prompt is the
+first request after server start: raw `/completion`, `cache_prompt: false`, no warm-up, one run
+per configuration. In §4.2 it is the chat endpoint after a warm-up, 5 series with a fresh prefix,
+median. The 16k figure was obtained the same way: 505 tok/s (31.7 s) on the first pass after start
+(a separate server launch) against 772 tok/s (22.12) and 721–781 (28.12) after warm-up. The
+numbers belong to different regimes — a cold first pass (the 4480 MiB expert cache fills up) and
+steady state; rows of different tables are not compared with each other. No direct re-measurement
+with both protocols back to back was done (§11).
+
 Pitfall: the llama.cpp autotuner (`scripts/moe-cache-tune.py`) ran 6 configurations
 (5.3 → 7.8 → 26.2 → 32.0 → 31.1 → 34.6 tok/s), but its timing model did not fit (31%) and its
 prediction "6016 MiB is better" did not hold in practice — the final arguments come from live
@@ -642,6 +651,8 @@ themselves.
 - **Messages between passes** — what they carry (lexicon, answer plan); where quality breaks on
   the varloop (1/2/3) in long agentic runs; why layer 17 is the gateway.
 - **Long context** — SSD slots, q4 at 128k, moving KV to cheap media.
+- **Cold start vs steady state** — 130–131 against 256–281 tok/s (§4.1 vs §4.2): no direct
+  re-measurement with both protocols back to back was done.
 
 ## Links
 
