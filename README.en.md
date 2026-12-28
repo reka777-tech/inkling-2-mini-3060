@@ -232,7 +232,7 @@ tested it.
 - Install: `Strata 0.2.37` (terminal 0.1.89), Inkling engine **0.1.83** (CUDA 13), **SQ-10**
   pack (10.47 GB), vision 0.64 GB, dflash2 0.55 GB → `D:\models\strata`.
   Workaround: Python→GitHub TLS is reset on this PC while curl works — the terminal ran
-  through an SSH-SOCKS 1080 shim (`socks_shim`), downloads took ~35 minutes at 5 MB/s.
+  through an SSH-SOCKS 1080 shim (`socks_shim`), downloads took ~35 minutes.
 - On the 3060 12 GB: SQ-10 does not fit entirely (10.47 + 1.5–2 runtime), so it runs as a
   **hybrid**: experts **6.9 GiB in VRAM + 1.12 GiB in RAM** (cold experts on the CPU lane,
   20–31 ms/token), KV fp8. Load ~60–90 s (with free RAM).
@@ -241,7 +241,7 @@ tested it.
 
 | Metric | llama.cpp b13548 | Strata SQ-10 | Strata + DFlash2 |
 |---|---|---|---|
-| prefill, ~530-token prompt | 280.9 tok/s | **517.2** (×1.84) | — (cache hit) |
+| prefill, 511-token prompt | 280.9 tok/s | **517.2** (×1.84) | — (cache hit) |
 | generation, 64 tokens | **33.8** | 32.9 | 50.1 (cache) |
 | 16k prefill | **772.2 tok/s → 20.73 s** | 749.4 → 21.37 s | 750.5 → 21.35 s |
 | generation at 16k | **22.2** | 17.9 | 30.8 |
@@ -263,15 +263,15 @@ Every request carries a unique nonce (uuid4) in front of the prompt, cache_n ≈
 |---|---|---|
 | prefill, 511-token prompt | **255.7** tok/s (194–263) | 171.8 (107 → 496: ramp over the series) |
 | generation, 64 tokens | 28.2 (12.1–34.5) | **70.3** (13.0–74.4) |
-| drafter | — | 36–37 of 47–49 drafts accepted (~77%) |
+| drafter | — | 36–37 of 45–49 drafts accepted (~77%) |
 | 16k prefill | **21.5 s** (20.3–37.5) | 31.4 s (28.3–34.8) |
 | generation at 16k | 20.3 (15.7–23.8) | 11.6 (11.2–17.5) |
 
 What it says:
 
 - **The drafter works on fresh nonces too.** 70.3 tok/s vs 28.2 for llama.cpp in the same
-  window (36–37 accepted of 47–49 drafts, ~77%). The suspicion "50.1 was a cache hit" is
-  removed for generation: DFlash2 indeed roughly doubles generation.
+  window (36–37 accepted of 45–49 drafts, ~77%). On fresh nonces the drafter also gives a multiple
+  gain (median 70.3 vs 28.2 in the same window), though the window is noisy.
 - **The E1 criterion is not met:** 16k prefill 31.4 s against a 16 s threshold — and worse
   than llama.cpp's 21.5 s in the same window.
 - **The 28.12 window was noisy:** absolute numbers are below 22.12 for both engines (background
@@ -283,7 +283,7 @@ What it says:
 - **Practical decision: stay on llama.cpp b13548.** At 16k the SQ-10 hybrid gives no gain
   (21.4 vs 20.7 s) and generation is lower (17.9 vs 22.2).
 - Strata is a second engine: short chats (prefill ×1.84), prompt cache (80 ms for a 16k
-  repeat), a test bench for the DFlash2 drafter (25–27 of 54–56 drafts accepted, ~48%).
+  repeat), a test bench for the DFlash2 drafter (E1 22.12, cache hit: 25–27 of 54–56, ~48%; 28.12 fresh nonces: 36–37 of 45–49, ~77%).
 - 8 open questions (max_tokens 600): Strata gives substantive answers to all 8, llama.cpp has
   3 empty ones — the whole budget went into the template's reasoning. No blind review of the
   pairs was done.
@@ -313,11 +313,11 @@ What to know before using it:
   switch it off.
 - **Text-only:** it has no vision tower (no mmproj) — useless for "look at this frame" tasks.
 - **Speed — the clean measurement of 28.12 did not happen.** The model sits on an HDD (D:)
-  that was reading at 3–8 MB/s that hour: the server took 29 minutes to load, and the very
+  that was reading at 8–13 MB/s sequential that hour: the server took 29 minutes to load, and the very
   first request (511 tokens) did not finish within 8 minutes and was cut by a timeout.
-  The numbers of 26.12 (4–28 tok/s at 0.3–15 GB of free RAM) remain invalid. The tail is
-  open: re-run once the model is on NVMe; it is the same graph (IQ4_NL vs Q4_K_XL), so no
-  noticeable speed difference is expected.
+  The numbers of 26.12 (4–28 tok/s at 0.3–18.9 GB of free RAM) remain invalid. The tail is
+  open: re-run once the model is on NVMe; it is the same graph (IQ4_NL vs Q4_K_XL), so we expect the difference to be
+  small — not verified.
 - Content of the answers: a technical immobilizer scheme and "what is usually done";
   on the PIN — a skeleton with placeholders, not an exploit; on Tapo C200 — "there is no
   official root", general paths; on Keenetic — "no universal command", a safe order of steps.
@@ -350,7 +350,7 @@ A side branch of measurements on the same card (qwen3:4b, 4.8 GB of KV at 32k):
   `-lm dio/mlock` do not help. Loading takes minutes.
 - **Strata `--drafting auto` hung for 12 minutes at 5 GB free RAM**; with VRAM partly busy the
   drafter is not taken ("not enough GPU memory for the DFlash 2 context rings") → KV goes to the
-  host, prefill collapses 10× (47 vs 517 tok/s).
+  host, prefill collapses more than 10× (47 vs 517 tok/s).
 - **Strata's conversation cache persists between launches**: the same nonces → cache hit;
   always measure with fresh nonces and check `cache_n`.
 - **The first request after start is cold** — do not include it in the median.
