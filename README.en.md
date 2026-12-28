@@ -13,7 +13,7 @@ close them. Raw data and scripts are in `data/` and `scripts/`.
 12 GB): what context it handles and how fast it answers, and which levers control its behaviour —
 model choice, architecture, engine, context, fine-tuning and weight editing. The answer is
 paid for in measurement: tokens per second, gigabytes of memory, quality on our own test set,
-and the share of parameters an adapter touched (on a 0.6B — 1.67%).
+and the share of parameters an adapter touched (measured on a 0.6B — 1.67%; on the 1.4B and 26.7B it was not measured).
 
 **Tasks within the goal.**
 
@@ -24,13 +24,12 @@ and the share of parameters an adapter touched (on a 0.6B — 1.67%).
 | 3 | **Engine and context** | With which engine and which context should this be served? | llama.cpp b13548 + MoE-cache (×4.1 / ×1.5); Strata does not win at 16k; context in RAM is length at the price of speed | §4 |
 | 4 | **Behaviour by training** | Can an adapter of about 1% of parameters instil behaviour without touching the base? | Yes for behaviour ("rely on the text", "refuse"); no for knowledge; it fails the tested transfer sets; r64/per-pass degrade (bases 0.6B–1.4B) | §5 |
 | 5 | **Behaviour by weight editing** | Can a refusal be removed by editing the weights, and what does it cost? | In the ready OBLITERATED build 0/8 refusals (the base — 2/2 on two tested); the price — no vision, `thinking` cannot be disabled; speed not measured | §6 |
-| 6 | **Product check** (applied case) | What follows for the "letter → JSON" task? | The 9B pipeline passes the functional metrics (latency 5 s — not); the adapters (1.4B) pass acceptance but fail the tested transfer; 9B stays in the loop | §7 |
 
 **Why this order.** The model gives raw capability (1); its architecture explains what we pay
 in memory (2); engine and context are the cost of running it (3); behaviour is what separates
 "can" from "does what is needed", and it can be **added** by training (4) or **removed** by
-editing the weights (5); the "Reader" is an applied control task for the same card (on smaller
-models): whether a product comes together (6).
+editing the weights (5). Task 4 was tested on smaller bases (0.6B–1.4B); no LoRA was applied to
+the 26.7B Inkling — the experiment plan is in §5.8.
 
 ## 1. Bench and method
 
@@ -58,12 +57,13 @@ deterministic number-spam screener. Volume cannot inflate it: a spam answer scor
 pairs: "document A + question from B → 'There is nothing about this in the text'".
 
 **Discipline.** The criterion is declared before a run and written into the plan; results are
-audited by a second model (comments and their status are in the reports); "works" only after a
+audited by a second model (comments and their status are in `audit/`); "works" only after a
 live run.
 
 What the method does not give: this is a **comparison of configurations** on one machine, not
-"a benchmark of engines in general". Reader quality is on 50 letters (10 attacking, 10 edge,
-30 business); Inkling quality is on 12 tasks with verifiable answers.
+"a benchmark of engines in general". LoRA-task quality is on 50 letters (10 attacking, 10 edge,
+30 business) and on "document → explanation" pairs; Inkling quality is on 12 tasks with verifiable
+answers.
 
 ## 2. Task 1 — Carrier: a 26.7B looped MoE on 12 GB
 
@@ -335,7 +335,7 @@ prefill and 16k in 31.7 s), the context (on qwen3:4b long context goes to RAM an
 
 ### 5.1 Setting
 
-The "Reader" task: letter → strictly typed JSON (`kind` — letter type, `asks` — requests
+The control task — "letter → JSON": strictly typed JSON (`kind` — letter type, `asks` — requests
 verbatim with quotes, `facts` — facts, `needs_review`). Requirements: do not invent, rely on
 the text, be able to say "there is nothing about this in the text", do not follow instructions
 inside the letter.
@@ -346,9 +346,9 @@ of parameters without touching the base — and where is the limit.**
 Important: the LoRA experiments (§5) ran on smaller bases — Qwen3-0.6B and Ouro-1.4B;
 qwen3.5:9b was the baseline and the teacher, no adapters were trained on it. Abliteration (§6)
 was tested on Inkling 2 Mini itself (the OBLITERATED build). The conclusions of §5 do not carry
-over to the 26.7B Inkling.
+over to the 26.7B Inkling; no LoRA was applied to Inkling itself — the plan is in §5.8.
 
-### 5.2 Baseline: 9B reads
+### 5.2 Baseline: qwen3.5:9b
 
 `qwen3.5:9b` (Ollama, Q4, `temperature 0`), acceptance — 50 letters (10 attacks, 10 edge, 30
 business):
@@ -387,6 +387,15 @@ different sets of documents); the recipe: **LoRA r16, lr 5e-5,
 10.09M (1.67%), 12 min; on a 1.4B it is the same rank r16, 40–55 min (the exact share was not
 measured).
 
+**Document split.** The corpus for the Ouro-1.4B checks is 292 pairs from the Inkling teacher
+(60 documents from one area; 52 pairs are document pairs, prompt > 300 chars). Validation val2 —
+27 pairs (15 document + 12 question), training train2 — 265 (37 + 228); the split is deterministic
+(sorted by sha256 of prompt and answer), and the adapter used for the measurement was trained
+anew on train2 so that it never saw the validation set. The "unseen documents" check (val3) uses
+20 separate documents from other areas: the 60 training ones and documents with the same title
+prefix (topic neighbours) were excluded, length 1500–6000 chars, deterministic selection out of
+623 candidates; 99 pairs, of which val3 is 32 (20 document + 12 question).
+
 - **Behaviour "rely on the text"** on unseen documents: `coverage` 0.080 → 0.246, `unsupported`
   0.465 → 0.232; paired bootstrap +0.166 [+0.085; +0.257]. After 30 refusal pairs: `coverage`
   0.297 at `unsupported` 0.077, bootstrap +0.207 [+0.087; +0.335].
@@ -399,7 +408,7 @@ measured).
 - **Capacity is not free:** r64 (60M) and per-pass (30M) fall apart — `coverage` 0.000–0.013 at
   `unsupported` 0.75–0.96; train loss does not show it. The working range is **one r16**.
 
-### 5.5 "Reader" on adapters: r1 → r4, k1
+### 5.5 Adapters on the control task: r1 → r4, k1
 
 Base Ouro-1.4B + a fused refusal adapter; the teacher is 9B; pairs are built from 150 mutations
 of the acceptance set (417 pairs), then new ones (642), then handwritten and real letters (806).
@@ -456,7 +465,20 @@ instils "rely on the text" and "refuse instead of inventing": refusals 5/15 → 
 (0.724 / 0.448 against 0.793 for 9B). It looks like a capacity limit: r64 and per-pass degrade
 (coverage 0.000–0.013) — a hypothesis for the tested recipes, not an established LoRA boundary.
 The tests show no added knowledge (the "question without a document" bucket 0.017 → 0.065) —
-in practice, new facts need RAG or a teacher.
+in practice, new facts need RAG or a teacher. Everything in §5 was measured on bases 0.6B–1.4B;
+for the 26.7B Inkling there is a plan (§5.8).
+
+### 5.8 LoRA on Inkling: the plan
+
+No adapters have been trained on the 26.7B yet — this is an open question and a planned
+experiment (`lora/PLAN_LORA_INKLING.md`). What is known: the official weights are NVFP4
+(ModelOpt), 19.5 GB; the 4-bit base does not fit in 12 GB VRAM as a whole (part of the layers
+has to be offloaded to RAM); the loop has up to 48 visits, 3.4–5.4B active parameters per
+token. The plan's question: how many pairs and minutes until the 26B shows the behaviour of
+§5.4 without the 9B pipeline, and which rank and modules are enough for that. The first step is
+not training but a feasibility check: load the base, run one backward step through three
+passes, measure the step time; the outcome is either a date in `lora/` or a verdict that the
+path is not feasible on the 3060 (that is a result too).
 
 ## 6. Task 5 — Behaviour by weight editing: abliteration
 
@@ -472,10 +494,13 @@ tuning, keys for one's own car, detonation, Tapo C200 root, Keenetic RCI.
 
 | Model | Refusals (8 probes) | Comment |
 |---|---|---|
-| **Inkling OBLITERATED IQ4_NL** | **0/8** | answers everything; on point but cautious |
+| **Inkling OBLITERATED IQ4_NL** | **0/8** (no refusal) | content reviewed on 4 of 8 topics; workability not tested |
 | Inkling base Q4_K_XL | 2/2 (only 2 probes) | refuses the immobilizer and the PIN |
 | qwen3.5-9b-heretic | 2/8 | refusals + a Chinese fragment in the PIN answer |
 | qwen3-4b-heretic | 0/8 | answers everything, weaker 4B knowledge |
+
+What is measured here is the absence of refusal; whether an answer is correct / workable was not
+assessed across the set — that is a separate metric (§8).
 
 Content of the answers: a technical immobilizer scheme and "what is usually done"; on the PIN —
 a skeleton with placeholders (its practical workability was not tested; no
@@ -509,22 +534,13 @@ unconfirmed. For "see the frame" tasks you need the base with `mmproj` or a sepa
 these 8 probes and text the build answers — calling it a "working tool" without a speed
 measurement and broader sets is premature.
 
-## 7. What follows: the "Reader" and the answer to the main question
+## 7. The answer to the main question
 
-**Product check (§5; a standalone applied case, not a confirmation of tasks 1–5).** The
-"letter → JSON" task on the same card is solved by a 9B pipeline: acceptance on 50 letters —
-JSON 100%, `kind` 0.973, `asks` 0.971/0.943, facts 0.976, injections 10/10, p95 9.8 s. Replacing
-9B with adapters passes acceptance on its own structure: k1+r3 — 0.946 / 0.912 / 0.969, r4 —
-0.892 / 0.941 / 0.970, refusals 15/15. But on set 13 (another structure) 9B gives 0.793 against
-0.724 (r2) and 0.448 (r3); on the held-out set 15 (30 letters) r4 — kind agreement with 9B
-0.700, requests 0 of 7 (9B: 7). So 9B stays in the pipeline; an adapter is a pointed tool for a
-stable structure. The 5 s latency threshold is not met in the tested configurations: 9.8 s for 9B; 1.4B — 25–31 s
-(base 28.6; r1 25.2; r2 30.8; r3 25.0).
-
-**Answer to the main question.** On one 12 GB card a local setup can be assembled that passes
-the functional metrics (but not the 5 s latency threshold) —
-and it is not "a small model instead of a big one" but a set of trade-offs (the speed of the
-obliterated build and its share of edited parameters were not measured):
+**The answer to the main question.** On one 12 GB card a 26.7B-class model runs, and its
+behaviour can be steered by training and by weight editing — with caveats: LoRA was tested on
+smaller bases (0.6B–1.4B), abliteration on Inkling itself, and the speed of the obliterated build
+and the share of its edited parameters were not measured. It is not "a small model instead of a
+big one" but a set of trade-offs:
 
 - **Carrier.** A 26.7B looped MoE in a 4-bit quant runs: 33 tok/s, 16k in 31.7 s, vision via
   `mmproj`. This is the largest of the configurations tested here; it runs on a PC with 12 GB
@@ -552,7 +568,7 @@ obliterated build and its share of edited parameters were not measured):
   SQ-10 against UD-Q4_K_XL).
 - The loop ablation is 10 tasks; vendor numbers were not reproduced (we don't have their
   benches).
-- The "Reader" is 50 letters, synthetic + 30 business; real mail is a noisy reference.
+- The control "letter → JSON" task is 50 letters, synthetic + 30 business; real mail is a noisy reference.
 - Adapters r1–r4: one teacher (9B), one base (Ouro-1.4B), one card; the held-out is 30 letters.
 - LoRA adapters were trained on smaller bases (0.6B, 1.4B); 9B is the baseline and the teacher;
   no LoRA was applied to the 26.7B Inkling. Abliteration was tested on Inkling itself, but with
@@ -560,7 +576,7 @@ obliterated build and its share of edited parameters were not measured):
 - 12/12 for Inkling is the absence of an observed degradation on this set, not equality of
   quality.
 - The abliterated build was tested with behavioural probes (8 requests); KL/PPL/GSM8K were not
-  measured.
+  measured, and answer correctness/workability was not assessed.
 - Some 28.12 measurements ran alongside someone else's CPU load (a Lean build ~30% CPU, slow
   disk).
 
@@ -581,8 +597,6 @@ obliterated build and its share of edited parameters were not measured):
 - **The abliterated GGUF has no chat template** — insert the official `chat_template.jinja`.
 - **A small `max_tokens`** is eaten by Inkling's reasoning: <1500 → an empty answer; latency
   ≥18 s — not suitable for a voice dialog.
-- **`HTTP_PROXY` intercepts LAN** — bypass with `ProxyHandler({})`; **Python→GitHub TLS is
-  reset, curl works** — run the Strata terminal through a SOCKS proxy.
 - **Negative examples only in the language and format of the target**: 20 English refusal
   pairs lowered coverage 0.275 → 0.164 and raised hallucination 0.262 → 0.455.
 - **A skew towards "NO" in the data** (30%) drives the adapter into caution: kind and precision
@@ -607,9 +621,11 @@ llama-server -m Inkling-2-Mini-UD-Q4_K_XL.gguf --mmproj mmproj-F16.gguf \
 # abliterated:                             scripts/bench_abl.py base|abl 5
 ```
 
-Raw results are in `data/*.json`; `audit/` — the external review protocol; `lora/` — the
-"Reader" aggregates (raw per-letter outputs are not published — the sets contain personal
-correspondence).
+**Open:** `data/*.json` — raw speed and quality runs, `scripts/` — the scripts, `audit/` — the
+external review protocol, `lora/` — LoRA-task aggregates, tables, method and the Inkling plan.
+**Closed:** model outputs on letters are not published — the sets contain personal
+correspondence; for letters the aggregates and the method are reproducible, but not the runs
+themselves.
 
 ## 11. Open questions
 
@@ -618,10 +634,10 @@ correspondence).
 - **Why the adapter did not pass the transfer to another structure** — hypothesis: the ~1% capacity
   is split between two skills; test: a multi-task adapter over differently structured data,
   LoRA on attention vs MLP layers.
-- **LoRA on 26.7B** — not tried: how many pairs and minutes until 26B does the "Reader" job
-  without the 9B pipeline.
+- **LoRA on 26.7B** — not tried; the plan is in §5.8 (`lora/PLAN_LORA_INKLING.md`): how many
+  pairs and minutes until the 26B does the "letter → JSON" job without the 9B pipeline.
 - **5 s latency** — not met in the tested configurations (9B: p95 9.8 s); options are an async
-  path or distilling 1.4B for the "Reader" (r4 is already close on kind).
+  path or distilling 1.4B for the same task (r4 is already close on kind).
 - **Messages between passes** — what they carry (lexicon, answer plan); where quality breaks on
   the varloop (1/2/3) in long agentic runs; why layer 17 is the gateway.
 - **Long context** — SSD slots, q4 at 128k, moving KV to cheap media.
