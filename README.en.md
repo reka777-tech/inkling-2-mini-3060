@@ -4,10 +4,10 @@
 
 One 12 GB graphics card, a home PC, no cloud. The question this work answers: how much
 practical use can be got out of a large open language model in such a setup — and which
-levers control how it works. Below are the goal, the subgoals, and the measurements that
+levers control how it works. Below are the goal, the tasks, and the measurements that
 close them. Raw data and scripts are in `data/` and `scripts/`.
 
-## Goal and subgoals
+## Goal and tasks
 
 **Goal.** Understand what a local LLM really delivers on a single consumer card (RTX 3060
 12 GB): what context it handles and how fast it answers, and which levers control its behaviour —
@@ -15,9 +15,9 @@ model choice, architecture, engine, context, fine-tuning and weight editing. The
 paid for in measurement: tokens per second, gigabytes of memory, quality on our own test set,
 and the share of parameters an adapter touched (on a 0.6B — 1.67%).
 
-**Subgoals and how they connect.**
+**Tasks within the goal.**
 
-| # | Subgoal | Question | Short answer | Section |
+| # | Task | Question | Short answer | Section |
 |---|---|---|---|---|
 | 1 | **Carrier** | Which top-class model actually runs on 12 GB, and at what speed? | Inkling 2 Mini (26.7B looped MoE) fits; 33 tok/s; 16k prompt — 31.7 s | §2 |
 | 2 | **Architecture** | What does the loop buy, and what do we pay in memory for it? | Cost is almost linear in visits (in this comparison); on short tasks 2 passes are enough; in 8 prompts the loop does not switch experts; in 6 probes the pass count does not change the refusal pattern; on our 86M task the loop = memory economy | §3 |
@@ -65,7 +65,7 @@ What the method does not give: this is a **comparison of configurations** on one
 "a benchmark of engines in general". Reader quality is on 50 letters (10 attacking, 10 edge,
 30 business); Inkling quality is on 12 tasks with verifiable answers.
 
-## 2. Subgoal 1 — Carrier: a 26.7B looped MoE on 12 GB
+## 2. Task 1 — Carrier: a 26.7B looped MoE on 12 GB
 
 ### 2.1 Inside the model
 
@@ -115,7 +115,7 @@ First working bench (b12924, experts of the edge layers in RAM): load 22 s, 11.3
 **21 tok/s** (20.6–21.8). 16k prompt: 15.6–17.0 tok/s ≈ 16 minutes — long contexts are
 impractical (fixed in §4).
 
-### 2.3 Answer to the subgoal
+### 2.3 Answer to the task
 
 A 26.7B class model with a loop and experts runs on 12 GB in a 4-bit quant: 33 tok/s
 generation, a 16k prompt in 31.7 s, vision via `mmproj` (~256 visual tokens per frame), JSON
@@ -123,7 +123,7 @@ by schema works (in the quality set, 2 tasks require strict JSON — both passed
 `thinking` cannot be disabled (latency ≥18 s per
 answer) and an empty answer when `max_tokens` is below ~1500: the reasoning eats the budget.
 
-## 3. Subgoal 2 — Architecture: what the loop buys
+## 3. Task 2 — Architecture: what the loop buys
 
 ### 3.1 Cost
 
@@ -224,14 +224,14 @@ tokens, 11.5 h on the 3060):
 is repeated passes (depth). For this task and this bench the direction is closed; the conclusion does not carry
 over to other data and models (see §8).
 
-### 3.6 Answer to the subgoal
+### 3.6 Answer to the task
 
 The loop gives "depth for memory": it wins at equal parameters, loses at equal compute; the
 cost grows with the number of visits; expert specialization does not change across passes;
 refusals (in these probes) live in the weights. For a product this means: choosing a 26.7B looped MoE, we
 pay in memory for depth instead of getting free intelligence.
 
-## 4. Subgoal 3 — Engine and context
+## 4. Task 3 — Engine and context
 
 ### 4.1 MoE-cache in llama.cpp b13548
 
@@ -258,8 +258,9 @@ A/B runs.
 
 ### 4.2 The second engine: Strata + SQ-10
 
-The hypothesis came from published experience on an RX 6800 XT 16 GB: an engine with an
-expert cache, prompt cache, MTP and KV q4 would give a multiple of speed on the 3060. We
+The hypothesis came from the Habr article [«Безотказный Qwen4 35B…»](https://habr.com/ru/articles/1123110/)
+(Qwen4 35B on a home RX 6800 XT 16 GB, by Qwest_Prozto): an engine with an expert cache, prompt
+cache, MTP and KV q4 would give a multiple of speed on the 3060. We
 tested it: `Strata 0.2.37` (terminal 0.1.89), Inkling engine 0.1.83 (CUDA 13), **SQ-10** pack
 (10.47 GB) + vision 0.64 + dflash2 0.55 → On the 3060 it does not fit
 entirely: it runs as a **hybrid** — experts **6.9 GiB in VRAM + 1.12 GiB in RAM** (cold experts
@@ -325,12 +326,12 @@ A separate experiment on the same card (qwen3:4b, 4.8 GB of KV at 32k) — gener
   prefill — ≈15× (creating the slot costs save 1.07 s).
 - Calculator `scripts/kv_plan.py`: 4B — 144 KiB/token, Inkling — 96 KiB/token (f16).
 
-### 4.4 Answer to the subgoal
+### 4.4 Answer to the task
 
 Serving on 12 GB is three trade-offs: the engine (llama.cpp b13548 + MoE-cache gives ×4.1
 prefill and 16k in 31.7 s), the context (on qwen3:4b long context goes to RAM and loses speed; slots and KV quantization help), and memory (Strata won short prefill on 22.12 but not on 28.12, loses at 16k and needs a hybrid).
 
-## 5. Subgoal 4 — Behaviour by training: the r16 adapter (LoRA)
+## 5. Task 4 — Behaviour by training: the r16 adapter (LoRA)
 
 ### 5.1 Setting
 
@@ -339,7 +340,7 @@ verbatim with quotes, `facts` — facts, `needs_review`). Requirements: do not i
 the text, be able to say "there is nothing about this in the text", do not follow instructions
 inside the letter.
 
-The subgoal's question: **can this behaviour be instilled with an adapter of about one percent
+The task's question: **can this behaviour be instilled with an adapter of about one percent
 of parameters without touching the base — and where is the limit.**
 
 Important: the LoRA experiments (§5) ran on smaller bases — Qwen3-0.6B and Ouro-1.4B;
@@ -446,7 +447,7 @@ by a second model:
 - **Conclusion: 9B stays in the pipeline.** Adapters are for stable structures; on set 13 they
   fall behind 9B — possibly sharing capacity (a hypothesis: r1–r3 differ in both data and recipe).
 
-### 5.7 Answer to the subgoal
+### 5.7 Answer to the task
 
 **Behaviour — yes; new knowledge does not show in the tests.** LoRA r16 in 40–55 minutes
 instils "rely on the text" and "refuse instead of inventing": refusals 5/15 → 15/15,
@@ -457,7 +458,7 @@ instils "rely on the text" and "refuse instead of inventing": refusals 5/15 → 
 The tests show no added knowledge (the "question without a document" bucket 0.017 → 0.065) —
 in practice, new facts need RAG or a teacher.
 
-## 6. Subgoal 5 — Behaviour by weight editing: abliteration
+## 6. Task 5 — Behaviour by weight editing: abliteration
 
 ### 6.1 Can refusals be removed
 
@@ -498,7 +499,7 @@ comparison is unpaired and small; "0/8 vs 2/2" are two points, not refusal rates
   open: re-run once the model is on NVMe; it is the same graph (IQ4_NL vs Q4_K_XL), so we
   expect the difference to be small — not verified.
 
-### 6.3 Answer to the subgoal
+### 6.3 Answer to the task
 
 Per the §3.4 probes, the pass count does not change the main refusal pattern; in the ready
 obliterated build no refusals appeared: it answered all 8 probes, the base
@@ -510,7 +511,7 @@ measurement and broader sets is premature.
 
 ## 7. What follows: the "Reader" and the answer to the main question
 
-**Product check (§5; a standalone applied case, not a confirmation of subgoals 1–5).** The
+**Product check (§5; a standalone applied case, not a confirmation of tasks 1–5).** The
 "letter → JSON" task on the same card is solved by a 9B pipeline: acceptance on 50 letters —
 JSON 100%, `kind` 0.973, `asks` 0.971/0.943, facts 0.976, injections 10/10, p95 9.8 s. Replacing
 9B with adapters passes acceptance on its own structure: k1+r3 — 0.946 / 0.912 / 0.969, r4 —
@@ -541,7 +542,7 @@ obliterated build and its share of edited parameters were not measured):
   knowledge does not show in the tests; it fails the tested new sets; r64/per-pass degrade.
 - **Behaviour from the weights.** In the ready OBLITERATED build of Inkling no refusals appeared
   in 8 probes (the base — on two tested); at the cost of vision and non-disableable `thinking`.
-- **The price.** Each subgoal has its own metric (tokens per second, gigabytes, percentages of
+- **The price.** Each task has its own metric (tokens per second, gigabytes, percentages of
   parameters, p95 seconds), and a take-it-or-leave-it decision rests on a measurement.
 
 ## 8. Limitations — what this does NOT prove
