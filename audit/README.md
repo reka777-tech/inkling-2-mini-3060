@@ -1,11 +1,14 @@
 # Audit
 
-The article was audited before publication by an external model (OpenRouter,
-`z-ai/glm-5.3-flash`, one pass, $0.0039, ~2 min).
+The article was reviewed by an external model — «Luna» (through a local router,
+`audit_luna.py`, model `luna`), in five rounds while the text was rewritten around the goal:
 
-- `factsheet.md` — the source numbers the auditor was given (from the branch reports).
-- `answer_glm53flash.md` — the auditor's findings: verdict "fit to publish with edits",
-  9 comments (4 numeric mismatches, mixing 22.12 and 28.12 numbers in one verdict line,
-  2 conclusions stronger than the data, 1 unverifiable figure, 1 rounding).
+- `factsheet.md` — the source numbers (from the reports) that the reviewer was given;
+- `luna_goal_1.md` … `luna_goal_5.md` — the reviewer's findings and verdicts, round by round.
 
-All accepted and fixed in `README.md` / `README.en.md` (the follow-up commit "Audit pass").
+Rounds 1–5 verdict: "fit to publish with edits". What was fixed after each round: numbers and
+configuration attribution, softened over-claims (capacity limit, transfer, refusals, the loop),
+the LoRA/abliteration boundary, latency wording, removal of internal vocabulary.
+
+Before the rewrite the article was also reviewed by `z-ai/glm-5.3-flash` (one pass, $0.0039):
+`answer_glm53flash.md`.
