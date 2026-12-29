@@ -257,8 +257,20 @@ per configuration. In §4.2 it is the chat endpoint after a warm-up, 5 series wi
 median. The 16k figure was obtained the same way: 505 tok/s (31.7 s) on the first pass after start
 (a separate server launch) against 772 tok/s (22.12) and 721–781 (28.12) after warm-up. The
 numbers belong to different regimes — a cold first pass (the 4480 MiB expert cache fills up) and
-steady state; rows of different tables are not compared with each other. No direct re-measurement
-with both protocols back to back was done (§11).
+steady state; rows of different tables are not compared with each other.
+
+**Re-measurement of 29.12, both protocols back to back, one bench** (18 GB RAM free): raw
+`/completion` as the first request — 41.5 tok/s (511 tokens, 12.3 s), the same request again in
+the same process — 295.9 tok/s (1.7 s); chat after warm-up — median 270.3 tok/s; 16k after
+warm-up — 20.9 s (765.6 tok/s). So the difference is exactly the warm-up (expert cache and weight
+pages): the cold first pass is 6–7× slower than steady state, and the order of magnitude matches
+§4.1/§4.2.
+
+**Memory peaks of the final configuration (29.12, 16k, 18 GB RAM free):** VRAM — 11,864 MiB of
+12,288 (424 MiB left), process RSS — 18.8 GB (up to 20.2 GB in the first run), server load 9 s.
+Strata SQ-10 only fits as a hybrid — 6.9 GiB VRAM + 1.12 GiB RAM (22.12). The 12 GB setup sits
+on the edge: a 16k context leaves under 0.5 GB of VRAM, and at least 18 GB of RAM must be free —
+otherwise speed drops to tokens per second single digits (§9).
 
 Pitfall: the llama.cpp autotuner (`scripts/moe-cache-tune.py`) ran 6 configurations
 (5.3 → 7.8 → 26.2 → 32.0 → 31.1 → 34.6 tok/s), but its timing model did not fit (31%) and its
@@ -539,8 +551,7 @@ comparison is unpaired and small; "0/8 vs 2/2" are two points, not refusal rates
 Per the §3.4 probes, the pass count does not change the main refusal pattern; in the ready
 obliterated build no refusals appeared: it answered all 8 probes, the base
 refused the two it was tested on (immobilizer and PIN) — an unpaired comparison, the base was
-tested on those two probes only. The price: vision is lost, `thinking` remains, speed is
-unconfirmed. For "see the frame" tasks you need the base with `mmproj` or a separate VLM; for
+tested on those two probes only. The price: vision is lost, `thinking` remains; speed is at the base level (37.2 vs 31.8 tok/s, §6.2). For "see the frame" tasks you need the base with `mmproj` or a separate VLM; for
 these 8 probes and text the build answers — calling it a "working tool" without a speed
 measurement and broader sets is premature.
 
@@ -548,8 +559,8 @@ measurement and broader sets is premature.
 
 **The answer to the main question.** On one 12 GB card a 26.7B-class model runs, and its
 behaviour can be steered by training (shown so far on 0.6B–1.4B) and by weight editing (on
-Inkling itself) — with caveats: the speed of the obliterated build and the share of its edited
-parameters were not measured. It is not "a small model instead of a
+Inkling itself) — with one caveat: the share of edited parameters of the obliterated build was
+not measured (its speed is at the base level — 37.2 vs 31.8 tok/s). It is not "a small model instead of a
 big one" but a set of trade-offs:
 
 - **Carrier.** A 26.7B looped MoE in a 4-bit quant runs: 33 tok/s, 16k in 31.7 s, vision via
@@ -585,8 +596,9 @@ big one" but a set of trade-offs:
   behavioural probes (8 requests). Routing — 8 prompts; refusals — 6 probes.
 - 12/12 for Inkling is the absence of an observed degradation on this set, not equality of
   quality.
-- The abliterated build was tested with behavioural probes (8 requests); KL/PPL/GSM8K were not
-  measured, and answer correctness/workability was not assessed.
+- The abliterated build was tested with behavioural probes (8 requests); KL/PPL/GSM8K and the
+  share of edited parameters were not measured, and answer correctness/workability was not
+  assessed. Speed was measured on 29.12 on NVMe.
 - Some 28.12 measurements ran alongside someone else's CPU load (a Lean build ~30% CPU, slow
   disk).
 
@@ -629,6 +641,8 @@ llama-server -m Inkling-2-Mini-UD-Q4_K_XL.gguf --mmproj mmproj-F16.gguf \
 # quality (12 tasks):                      scripts/e1_quality.py
 # Strata: launch --draft on, then         e1_recheck.py http://127.0.0.1:8095 strata_draft
 # abliterated:                             scripts/bench_abl.py base|abl 5
+# VRAM/RAM peaks (16k):                    scripts/ink_peaks.py
+# prompts:                                 scripts/build_prompts.py
 ```
 
 **Open:** `data/*.json` — raw speed and quality runs, `scripts/` — the scripts, `audit/` — the
@@ -640,7 +654,8 @@ themselves.
 ## 11. Open questions
 
 - **Thread sweep, KV q4_0 at 128k and Strata vision** — not started.
-- **Abliterated speed** — not measured (the model is on an HDD); re-run on NVMe.
+- **Share of edited parameters** of the obliterated build — not measured; speed was measured
+  on 29.12 on NVMe (37.2 vs 31.8 tok/s for the base, §6.2).
 - **Why the adapter did not pass the transfer to another structure** — hypothesis: the ~1% capacity
   is split between two skills; test: a multi-task adapter over differently structured data,
   LoRA on attention vs MLP layers.
@@ -651,8 +666,9 @@ themselves.
 - **Messages between passes** — what they carry (lexicon, answer plan); where quality breaks on
   the varloop (1/2/3) in long agentic runs; why layer 17 is the gateway.
 - **Long context** — SSD slots, q4 at 128k, moving KV to cheap media.
-- **Cold start vs steady state** — 130–131 against 256–281 tok/s (§4.1 vs §4.2): no direct
-  re-measurement with both protocols back to back was done.
+- **Cold start vs steady state** — 130–131 against 256–281 tok/s (§4.1 vs §4.2): re-measured on
+  29.12 (raw first request 41.5 tok/s → repeat 295.9), see §4.1. What remains open is why the
+  first pass is 6–7× slower and how this changes on other disks.
 
 ## Links
 

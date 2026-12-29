@@ -1,0 +1,74 @@
+{
+ "date": "2026-12-29",
+ "config": "llama.cpp b13548 + -cmoe 4480/0.95 -t 12 -tb 12, 16k, mmproj (конфиг 018)",
+ "ram_total_gb": 34.1,
+ "base_vram_mib": 1799,
+ "load_s": 9.1,
+ "cold_vs_warm": {
+  "raw_completion_first_511": {
+   "prompt_n": 511,
+   "cache_n": 0,
+   "prompt_ms": 12300,
+   "prompt_tps": 41.5,
+   "predicted_n": 64,
+   "predicted_tps": 31.1,
+   "wall": 14.34
+  },
+  "raw_completion_second_511": {
+   "prompt_n": 511,
+   "cache_n": 0,
+   "prompt_ms": 1727,
+   "prompt_tps": 295.9,
+   "predicted_n": 64,
+   "predicted_tps": 34.1,
+   "wall": 3.58
+  },
+  "chat_after_warmup_median_prompt_tps": 270.3,
+  "chat_after_warmup_median_pred_tps": 31.8,
+  "long16k_after_warmup": {
+   "prompt_n": 16007,
+   "cache_n": 12,
+   "prompt_ms": 37581,
+   "prompt_tps": 425.9,
+   "predicted_n": 16,
+   "predicted_tps": 19.9,
+   "wall": 39.76
+  }
+ },
+ "peaks_by_phase": {
+  "after_load_idle": {
+   "vram_peak_mib": 11676,
+   "rss_peak_mb": 14565
+  },
+  "raw_first": {
+   "vram_peak_mib": 11742,
+   "rss_peak_mb": 14637
+  },
+  "raw_second": {
+   "vram_peak_mib": 11742,
+   "rss_peak_mb": 17990
+  },
+  "chat_warmup": {
+   "vram_peak_mib": 11744,
+   "rss_peak_mb": 19656
+  },
+  "chat_fresh": {
+   "vram_peak_mib": 11826,
+   "rss_peak_mb": 20212
+  },
+  "long16k": {
+   "vram_peak_mib": null,
+   "rss_peak_mb": null
+  }
+ },
+ "peak_vram_16k_mib": 11864,
+ "peak_rss_16k_mb": 18810,
+ "long16k_after_warmup_2": {
+  "prompt_n": 16007,
+  "prompt_ms": 20907,
+  "prompt_tps": 765.6,
+  "predicted_n": 16,
+  "predicted_tps": 21.6
+ },
+ "load_s_2": 4.5
+}

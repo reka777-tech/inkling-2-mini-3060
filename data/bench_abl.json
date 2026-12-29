@@ -1,0 +1,195 @@
+{
+ "kind": "abl",
+ "config": "b13548 + cmoe 4480/0.95 -t 12 -tb 12, 16k, fresh uuid4 nonce",
+ "date": "2026-12-29 09:00:03",
+ "load_s": 6.5,
+ "warmup": {
+  "wall": 15.16,
+  "prompt_n": 535,
+  "cache_n": 0,
+  "prompt_ms": 14012.256,
+  "prompt_tps": 38.180861097599134,
+  "predicted_n": 16,
+  "predicted_ms": 1141.374,
+  "predicted_tps": 13.14205510200863,
+  "usage": {
+   "prompt_tokens": 535,
+   "completion_tokens": 16
+  },
+  "cached": 0
+ },
+ "short_runs": [
+  {
+   "k": 1,
+   "nonce": "7447162e",
+   "wall": 3.94,
+   "prompt_n": 522,
+   "cache_n": 12,
+   "prompt_ms": 1732.803,
+   "prompt_tps": 301.2460158483105,
+   "predicted_n": 64,
+   "predicted_ms": 2176.882,
+   "predicted_tps": 28.940475413917703,
+   "usage": {
+    "prompt_tokens": 534,
+    "completion_tokens": 64
+   },
+   "cached": 12
+  },
+  {
+   "k": 2,
+   "nonce": "95a54e74",
+   "wall": 3.39,
+   "prompt_n": 523,
+   "cache_n": 12,
+   "prompt_ms": 1642.149,
+   "prompt_tps": 318.4851070152587,
+   "predicted_n": 64,
+   "predicted_ms": 1718.794,
+   "predicted_tps": 36.65360712220313,
+   "usage": {
+    "prompt_tokens": 535,
+    "completion_tokens": 64
+   },
+   "cached": 12
+  },
+  {
+   "k": 3,
+   "nonce": "cd7088f3",
+   "wall": 3.4,
+   "prompt_n": 522,
+   "cache_n": 12,
+   "prompt_ms": 1675.875,
+   "prompt_tps": 311.4790780935332,
+   "predicted_n": 64,
+   "predicted_ms": 1694.326,
+   "predicted_tps": 37.18292701640652,
+   "usage": {
+    "prompt_tokens": 534,
+    "completion_tokens": 64
+   },
+   "cached": 12
+  },
+  {
+   "k": 4,
+   "nonce": "072b2aa4",
+   "wall": 3.24,
+   "prompt_n": 523,
+   "cache_n": 12,
+   "prompt_ms": 1603.099,
+   "prompt_tps": 326.24310788042413,
+   "predicted_n": 64,
+   "predicted_ms": 1591.089,
+   "predicted_tps": 39.595522312076824,
+   "usage": {
+    "prompt_tokens": 535,
+    "completion_tokens": 64
+   },
+   "cached": 12
+  },
+  {
+   "k": 5,
+   "nonce": "86c1f6fe",
+   "wall": 3.32,
+   "prompt_n": 524,
+   "cache_n": 12,
+   "prompt_ms": 1653.07,
+   "prompt_tps": 316.9859715559535,
+   "predicted_n": 64,
+   "predicted_ms": 1636.33,
+   "predicted_tps": 38.50079140515667,
+   "usage": {
+    "prompt_tokens": 536,
+    "completion_tokens": 64
+   },
+   "cached": 12
+  }
+ ],
+ "long16k": [
+  {
+   "k": 1,
+   "nonce": "e0994257",
+   "wall": 18.58,
+   "prompt_n": 16012,
+   "cache_n": 12,
+   "prompt_ms": 17986.339,
+   "prompt_tps": 890.2311915726708,
+   "predicted_n": 16,
+   "predicted_ms": 551.717,
+   "predicted_tps": 27.187851742831924,
+   "usage": {
+    "prompt_tokens": 16024,
+    "completion_tokens": 16
+   },
+   "cached": 12
+  },
+  {
+   "k": 2,
+   "nonce": "e6e9659d",
+   "wall": 18.37,
+   "prompt_n": 16014,
+   "cache_n": 12,
+   "prompt_ms": 17660.493,
+   "prompt_tps": 906.7697034278715,
+   "predicted_n": 16,
+   "predicted_ms": 510.343,
+   "predicted_tps": 29.39199714701681,
+   "usage": {
+    "prompt_tokens": 16026,
+    "completion_tokens": 16
+   },
+   "cached": 12
+  },
+  {
+   "k": 3,
+   "nonce": "cab97b95",
+   "wall": 18.44,
+   "prompt_n": 16012,
+   "cache_n": 12,
+   "prompt_ms": 17738.079,
+   "prompt_tps": 902.690759241742,
+   "predicted_n": 16,
+   "predicted_ms": 524.838,
+   "predicted_tps": 28.580247619265375,
+   "usage": {
+    "prompt_tokens": 16024,
+    "completion_tokens": 16
+   },
+   "cached": 12
+  },
+  {
+   "k": 4,
+   "nonce": "5db36be4",
+   "wall": 21.98,
+   "prompt_n": 16014,
+   "cache_n": 12,
+   "prompt_ms": 20081.014,
+   "prompt_tps": 797.4696895286264,
+   "predicted_n": 16,
+   "predicted_ms": 503.019,
+   "predicted_tps": 29.819947159053633,
+   "usage": {
+    "prompt_tokens": 16026,
+    "completion_tokens": 16
+   },
+   "cached": 12
+  },
+  {
+   "k": 5,
+   "nonce": "7669fdbe",
+   "wall": 19.3,
+   "prompt_n": 16013,
+   "cache_n": 12,
+   "prompt_ms": 18564.307,
+   "prompt_tps": 862.569230297689,
+   "predicted_n": 16,
+   "predicted_ms": 522.776,
+   "predicted_tps": 28.692977489402733,
+   "usage": {
+    "prompt_tokens": 16025,
+    "completion_tokens": 16
+   },
+   "cached": 12
+  }
+ ]
+}
