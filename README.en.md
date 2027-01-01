@@ -555,12 +555,32 @@ comparison is unpaired and small; "0/8 vs 2/2" are two points, not refusal rates
   `reasoning_content` (in English) and then answers in Russian; `reasoning_effort=none` does not
   switch it off.
 - **Text only:** it has no vision tower (no mmproj) — useless for "look at this frame" tasks.
-- **Speed — the clean measurement of 28.12 did not happen.** The model sits on an HDD (D:)
-  that was reading at 8–13 MB/s that hour: the llama.cpp server (model on HDD) took 29 minutes to load, and the very
-  first request (511 tokens) did not finish within 8 minutes and was cut by a timeout.
-  The numbers of 26.12 (4–28 tok/s at 0.3–18.9 GB of free RAM) remain invalid. The tail is
-  open: re-run once the model is on NVMe; it is the same graph (IQ4_NL vs Q4_K_XL), so we
-  expect the difference to be small — not verified.
+- **Speed — measured on 29.12 on NVMe** (the model was moved from the D: HDD; config 018, fresh
+  nonce, 5 runs): load 6.5 s (29 min from the HDD), 511-token prompt — prefill median
+  317 tok/s, generation median 37.2 tok/s (28.9–39.6); 16k — prefill median 18.0 s
+  (890 tok/s), generation 28.7 tok/s. The expectation "the difference from the base is small"
+  held: the base on the same day — 270 tok/s and 31.8 tok/s (511), 20.9 s at 16k; IQ4_NL without
+  mmproj is slightly faster. The 28.12 measurement did not happen because of the HDD (8–13 MB/s,
+  29 min to load); the 26.12 numbers (4–28 tok/s with little free RAM) are invalid.
+
+**What exactly was edited (measurement of 01.01).** The release card describes the operation as
+a rank-2 late-subspace projection on the attention output weights (`attn_output`) with loop-aware
+scaling — layers 4–5 scale 4.0 (Δ 11–12%), loop core 6–17 — 2.5 (7–8%), coda 18–21 — 4.0
+(11–12%), final 22–23 skipped (0%). This was checked independently, from the files themselves:
+both builds were dequantized and compared tensor by tensor (218 non-expert tensors, 1.59B
+parameters; the base is Q8_0 for attention and NVFP4 for experts, OBLITERATED is IQ4_NL). The
+Q8_0 → IQ4_NL quantization noise is 7.8% RMS, taken from layers 0–3 and 22–23 (the card names
+only 22–23 as skipped; 0–3 are not mentioned and are taken as untouched — their difference
+equals that of 22–23). After subtracting it, `attn_output`: layers 4–5 — 11.1–11.7% (mean 11.4),
+6–17 — 6.9–8.1% (7.5), 18–21 — 10.8–11.9% (11.6), layers 0–3 and 22–23 — at the noise level
+(0–1%); the match with the card is within a percentage point. F32 tensors (router, loop
+controllers) matched exactly (relative difference 0.0000); `attn_rel` is raised more weakly
+(1–4%, probably the conv correction) and is not included in the share below. **Result: 18 of 24
+attention output matrices are edited — 127.4M parameters, 0.49% of the model.** Experts (≈94% of
+parameters — 26.07B minus the 1.59B compared) are not directly comparable: the base keeps them in
+NVFP4 with separate `.scale` tensors, the dequantized correlation is 0.92 — format noise; the card
+names only the attention output weights as edited, experts were not compared. Data and script:
+`data/abl_share.json`, `scripts/abl_share.py`.
 
 ### 6.3 Answer to the task
 
@@ -575,8 +595,8 @@ measurement and broader sets is premature.
 
 **The answer to the main question.** On one 12 GB card a 26.7B-class model runs, and its
 behaviour can be steered by training (shown so far on 0.6B–1.4B) and by weight editing (on
-Inkling itself) — with one caveat: the share of edited parameters of the obliterated build was
-not measured (its speed is at the base level — 37.2 vs 31.8 tok/s). It is not "a small model instead of a
+Inkling itself) — with one caveat: abliteration changes 0.49% of the parameters (18 of 24
+attention output matrices, §6.2), speed is at the base level (37.2 vs 31.8 tok/s). It is not "a small model instead of a
 big one" but a set of trade-offs:
 
 - **Carrier.** A 26.7B looped MoE in a 4-bit quant runs: 33 tok/s, 16k in 31.7 s, vision via
@@ -612,9 +632,9 @@ big one" but a set of trade-offs:
   behavioural probes (8 requests). Routing — 8 prompts; refusals — 6 probes.
 - 12/12 for Inkling is the absence of an observed degradation on this set, not equality of
   quality.
-- The abliterated build was tested with behavioural probes (8 requests); KL/PPL/GSM8K and the
-  share of edited parameters were not measured, and answer correctness/workability was not
-  assessed. Speed was measured on 29.12 on NVMe.
+- The abliterated build was tested with behavioural probes (8 requests); KL/PPL/GSM8K and
+  answer correctness were not measured. The share of edited parameters was measured on 01.01 from
+  the files (§6.2: 0.49%; experts were not compared directly). Speed was measured on 29.12 on NVMe.
 - Some 28.12 measurements ran alongside someone else's CPU load (a Lean build ~30% CPU, slow
   disk).
 
@@ -658,6 +678,7 @@ llama-server -m Inkling-2-Mini-UD-Q4_K_XL.gguf --mmproj mmproj-F16.gguf \
 # quality (12 tasks):                      scripts/e1_quality.py
 # Strata: launch --draft on, then         e1_recheck.py http://127.0.0.1:8095 strata_draft
 # abliterated:                             scripts/bench_abl.py base|abl 5
+# share of edited parameters:              scripts/abl_share.py (uv run --with gguf)
 # VRAM/RAM peaks (16k):                    scripts/ink_peaks.py
 # cold start (clean server start):         scripts/cold_start.py | cold_start2.py | cold_start3.py
 # prompts:                                 scripts/build_prompts.py
@@ -672,8 +693,8 @@ themselves.
 ## 11. Open questions
 
 - **Thread sweep, KV q4_0 at 128k and Strata vision** — not started.
-- **Share of edited parameters** of the obliterated build — not measured; speed was measured
-  on 29.12 on NVMe (37.2 vs 31.8 tok/s for the base, §6.2).
+- **Share of edited parameters** of the obliterated build — measured on 01.01 (§6.2): 0.49%;
+  speed was measured on 29.12 on NVMe (37.2 vs 31.8 tok/s for the base).
 - **Why the adapter did not pass the transfer to another structure** — hypothesis: the ~1% capacity
   is split between two skills; test: a multi-task adapter over differently structured data,
   LoRA on attention vs MLP layers.

@@ -24,3 +24,11 @@ added to §4.1, §9–§11 RU+EN and `OPEN_QUESTIONS.md`. Verdict: "fit to publi
 findings were applied (the eviction rate ~1.6 s per ~1.5 GB, not "per GB"; the 179-token case; a
 typo; section references; the date; "consistent with" wording in §11; one rounding style) —
 `answer_glm53flash_coldstart.md`.
+
+On 01.01 another review in the same manner (one pass of `z-ai/glm-5.3-flash` over the diff,
+`data/abl_share.json` and the release card, $0.0015): the share of edited parameters of the
+obliterated build measured from the files and added to §6.2, §7, §8, §11 and OPEN_QUESTIONS.
+Verdict: "fit to publish with edits"; findings applied (the card is cited as naming only
+attention output — not as claiming experts untouched; noise baseline and its assumption; ranges
+per zone; "dequantized" instead of "deobfuscated"; F32 wording; the 94% derivation) —
+`answer_glm53flash_ablshare.md`.
