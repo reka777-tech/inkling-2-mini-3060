@@ -273,11 +273,12 @@ state; a direct check — 48 GB of RAM pressure evicted ~1.5 GB of model pages �
 3,789 ms with 1,524 MB of disk reads, then 2,071 ms again. Effective read rate during compute
 ~1 GB/s; a fully cold start reads ~10 GB of the 17.6 GB file (the rest stayed in the cache from
 earlier processes). (2) **Process warm-up — ~2.3–2.4 s, fixed**: a restart with a warm page cache
-gives 4,546–4,685 ms on the first request against 2.1–2.2 s at steady state, both at 816 and at
-179 tokens (so it is not proportional to prompt length); consistent with filling the GPU expert
-cache (4480 MiB). Within a session speed keeps growing: 4.5 → 2.22 → 2.15 → 2.07 s. In practice:
+gives 4,546–4,685 ms on the first request against 2.1–2.2 s at steady state on the same 816
+tokens; on a short prompt (179 tokens) the delta is the same — 3,506 against 1,271 ms (~2.2 s),
+i.e. the warm-up is not proportional to prompt length; consistent with filling the GPU expert
+cache (4480 MiB). Within a session speed keeps growing: 4.55 → 2.22 → 2.15 → 2.07 s. In practice:
 2–3 warm-up requests; after a long idle the first request honestly costs ~10 s more; when the OS
-cache is evicted — ~1.6 s per evicted GB of weights. **Not checked:** a clean reboot (the first
+cache is evicted — ~1.6 s per ~1.5 GB of weights (≈1.1 s/GB). **Not checked:** a clean reboot (the first
 run was taken after idle, not after boot) and the read volume at the very start. Raw data
 `data/cold_start/results*.json`, scripts `scripts/cold_start*.py`.
 
@@ -685,7 +686,7 @@ themselves.
 - **Long context** — SSD slots, q4 at 128k, moving KV to cheap media.
 - **Cold start vs steady state** — dissected on 30.12 (§4.1): 13.2 s against 2.4 s on the first
   request; two causes — reading weights from disk (~10.8 s, confirmed by evicting the OS cache)
-  and process warm-up ~2.3–2.4 s (GPU expert cache). Open: a clean reboot and how this changes
+  and process warm-up ~2.3–2.4 s (consistent with filling the GPU expert cache). Open: a clean reboot and how this changes
   on other disks.
 
 ## Links
