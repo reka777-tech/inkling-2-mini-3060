@@ -1,0 +1,33 @@
+{
+ "load_s": 4.0,
+ "ram_total_gb": 68.4,
+ "q1_warm_pages": {
+  "prompt_n": 816,
+  "prompt_ms": 4581,
+  "prompt_tps": 178.1,
+  "predicted_tps": 30.3,
+  "wall_s": 6.68,
+  "disk_read_mb": 215.1
+ },
+ "pressure_gb": 34,
+ "ram_after_pressure": {
+  "used_gb": 67.3,
+  "avail_gb": 1.2
+ },
+ "q2_after_pressure": {
+  "prompt_n": 816,
+  "prompt_ms": 2507,
+  "prompt_tps": 325.5,
+  "predicted_tps": 31.4,
+  "wall_s": 4.55,
+  "disk_read_mb": 185.1
+ },
+ "q3_after": {
+  "prompt_n": 816,
+  "prompt_ms": 2184,
+  "prompt_tps": 373.6,
+  "predicted_tps": 31.7,
+  "wall_s": 4.2,
+  "disk_read_mb": 142.1
+ }
+}

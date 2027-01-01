@@ -266,6 +266,21 @@ warm-up — 20.9 s (765.6 tok/s). So the difference is exactly the warm-up (expe
 pages): the cold first pass is 6–7× slower than steady state, and the order of magnitude matches
 §4.1/§4.2.
 
+**The cold first pass, dissected (30.12).** 816-token prompt, `cache_prompt: false`, fresh
+process: the first request 13,189 ms against 2,381 ms on a repeat (×5.5). Two effects.
+(1) **Reading weights from disk** (the OS page cache): in a fresh process ~10.8 s above steady
+state; a direct check — 48 GB of RAM pressure evicted ~1.5 GB of model pages → the next request
+3,789 ms with 1,524 MB of disk reads, then 2,071 ms again. Effective read rate during compute
+~1 GB/s; a fully cold start reads ~10 GB of the 17.6 GB file (the rest stayed in the cache from
+earlier processes). (2) **Process warm-up — ~2.3–2.4 s, fixed**: a restart with a warm page cache
+gives 4,546–4,685 ms on the first request against 2.1–2.2 s at steady state, both at 816 and at
+179 tokens (so it is not proportional to prompt length); consistent with filling the GPU expert
+cache (4480 MiB). Within a session speed keeps growing: 4.5 → 2.22 → 2.15 → 2.07 s. In practice:
+2–3 warm-up requests; after a long idle the first request honestly costs ~10 s more; when the OS
+cache is evicted — ~1.6 s per evicted GB of weights. **Not checked:** a clean reboot (the first
+run was taken after idle, not after boot) and the read volume at the very start. Raw data
+`data/cold_start/results*.json`, scripts `scripts/cold_start*.py`.
+
 **Memory peaks of the final configuration (29.12, 16k, 18 GB RAM free):** VRAM — 11,864 MiB of
 12,288 (424 MiB left), process RSS — 18.8 GB (up to 20.2 GB in the first run), server load 9 s.
 Strata SQ-10 only fits as a hybrid — 6.9 GiB VRAM + 1.12 GiB RAM (22.12). The 12 GB setup sits
@@ -611,7 +626,8 @@ big one" but a set of trade-offs:
   host, prefill collapses more than 10× (47 vs 517 tok/s).
 - **Strata's conversation cache persists between launches**: the same nonces → cache hit;
   always measure with fresh nonces and check `cache_n`.
-- **The first request after start is cold** — do not include it in the median.
+- **The first request after start is cold** — do not include it in the median; after idle it
+  pays ~10 s of reading weights from disk and ~2.3 s of warm-up (§4.1).
 - **Ollama runners** (the qwen2.5vl vision model, 5.3 GB VRAM) reload on their own: check
   `nvidia-smi` and `/api/ps` before a measurement.
 - **A model on an HDD (D:) reads at 8–13 MB/s** — loading a 15 GB model takes 30 minutes; keep
@@ -642,6 +658,7 @@ llama-server -m Inkling-2-Mini-UD-Q4_K_XL.gguf --mmproj mmproj-F16.gguf \
 # Strata: launch --draft on, then         e1_recheck.py http://127.0.0.1:8095 strata_draft
 # abliterated:                             scripts/bench_abl.py base|abl 5
 # VRAM/RAM peaks (16k):                    scripts/ink_peaks.py
+# cold start (clean server start):         scripts/cold_start.py | cold_start2.py | cold_start3.py
 # prompts:                                 scripts/build_prompts.py
 ```
 
@@ -666,9 +683,10 @@ themselves.
 - **Messages between passes** — what they carry (lexicon, answer plan); where quality breaks on
   the varloop (1/2/3) in long agentic runs; why layer 17 is the gateway.
 - **Long context** — SSD slots, q4 at 128k, moving KV to cheap media.
-- **Cold start vs steady state** — 130–131 against 256–281 tok/s (§4.1 vs §4.2): re-measured on
-  29.12 (raw first request 41.5 tok/s → repeat 295.9), see §4.1. What remains open is why the
-  first pass is 6–7× slower and how this changes on other disks.
+- **Cold start vs steady state** — dissected on 30.12 (§4.1): 13.2 s against 2.4 s on the first
+  request; two causes — reading weights from disk (~10.8 s, confirmed by evicting the OS cache)
+  and process warm-up ~2.3–2.4 s (GPU expert cache). Open: a clean reboot and how this changes
+  on other disks.
 
 ## Links
 

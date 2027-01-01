@@ -1,0 +1,42 @@
+{
+ "load_s": 10.6,
+ "rows": [
+  {
+   "prompt_n": 816,
+   "prompt_ms": 4546,
+   "prompt_tps": 179.5,
+   "disk_read_mb": 266.1
+  },
+  {
+   "prompt_n": 816,
+   "prompt_ms": 2222,
+   "prompt_tps": 367.3,
+   "disk_read_mb": 103.3
+  },
+  {
+   "prompt_n": 816,
+   "prompt_ms": 2148,
+   "prompt_tps": 379.9,
+   "disk_read_mb": 1014.3
+  },
+  {
+   "prompt_n": 816,
+   "prompt_ms": 3789,
+   "prompt_tps": 215.3,
+   "disk_read_mb": 1524.3
+  },
+  {
+   "prompt_n": 816,
+   "prompt_ms": 2071,
+   "prompt_tps": 394.1,
+   "disk_read_mb": 354.3
+  }
+ ],
+ "before_pressure": {
+  "avail_gb": 34.8
+ },
+ "pressure": {
+  "gb": 48,
+  "avail_after_gb": 0.9
+ }
+}
